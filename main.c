@@ -16,7 +16,7 @@
 #define FOODFILEPATH "marbleFoodConfig.txt"
 #define FESTFILEPATH "marbleFestivalConfig.txt"
 
-//debugging log : set 1 to print debugging log (fprintf to stderr), 0 to turn off
+//debugging log : set 1 to compile the debugging log code (fprintf to stderr), 0 to remove it (conditional compile)
 #define DEBUG_LOG 0
 
 
@@ -213,12 +213,10 @@ void printPlayerStatus(void)
             exit(-1);
         }
 
-        if (cur_player[i].flag_exp == 1)
-            printf("%s at %i.%s(exp.), credit: %i, energy: %i\n", cur_player[i].name, cur_player[i].position,
-                   smmObj_getObjectName(boardPtr), cur_player[i].credit, cur_player[i].energy);
-        else
-            printf("%s at %i.%s, credit: %i, energy: %i\n", cur_player[i].name, cur_player[i].position,
-                   smmObj_getObjectName(boardPtr), cur_player[i].credit, cur_player[i].energy);
+        //status : position, experiment state, accumulated credit, current energy
+        printf("%s at %i.%s, exp: %s, credit: %i, energy: %i\n", cur_player[i].name, cur_player[i].position,
+               smmObj_getObjectName(boardPtr), (cur_player[i].flag_exp == 1) ? "ON" : "OFF",
+               cur_player[i].credit, cur_player[i].energy);
     }
     printf("========================== PLAYER STATUS ==========================\n\n");
 }
@@ -229,8 +227,9 @@ void goForward(int player, int step)
     int i;
     void* boardPtr;
 
-    if (DEBUG_LOG)
+#if DEBUG_LOG
         fprintf(stderr, "[DEBUG] goForward() : player %i, position %i, step %i\n", player, cur_player[player].position, step);
+#endif
 
     for (i=0;i<step;i++)
     {
@@ -316,9 +315,10 @@ void actionNode(int player)
     credit = smmObj_getObjectCredit(boardPtr);
     energy = smmObj_getObjectEnergy(boardPtr);
 
-    if (DEBUG_LOG)
+#if DEBUG_LOG
         fprintf(stderr, "[DEBUG] actionNode() : player %i at node %i (%s, type %i)\n",
                 player, cur_player[player].position, name, type);
+#endif
 
     switch(type)
     {
@@ -611,8 +611,9 @@ int main(int argc, const char * argv[]) {
         int die_result;
 
         //4-1. initial printing
-        if (DEBUG_LOG)
+#if DEBUG_LOG
             fprintf(stderr, "[DEBUG] main() : turn of player %i\n", turn);
+#endif
         printPlayerStatus();
         printf("This is %s's turn ::::\n", cur_player[turn].name);
 
